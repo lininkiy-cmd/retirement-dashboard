@@ -1071,26 +1071,31 @@
       const retireAnnualTotal = retireMonthlyTotal * 12;
       const pensionAnnual = pensionMonthly * 12;
 
+      // 採「每月期初提領」精算（貼近每月1號領取生活費的真實時間軸，避免年底才扣款產生假性複利）
+      const monthsInRetire = yearsInRetire * 12;
+      const rmPost = Math.pow(1 + postRate, 1 / 12) - 1;
+      const rmReal = Math.pow(1 + realRate, 1 / 12) - 1;
+
       let pvExpenses = 0;
       let pvPension = 0;
 
       if (state.depletionMode === 'finite') {
-        if (Math.abs(realRate) < 1e-6) {
-          pvExpenses = retireAnnualTotal * yearsInRetire;
+        if (Math.abs(rmReal) < 1e-7) {
+          pvExpenses = retireMonthlyTotal * monthsInRetire;
         } else {
-          pvExpenses = retireAnnualTotal * ((1 - Math.pow(1 + realRate, -yearsInRetire)) / realRate);
+          pvExpenses = retireMonthlyTotal * ((1 - Math.pow(1 + rmReal, -monthsInRetire)) / rmReal) * (1 + rmReal);
         }
-        if (Math.abs(postRate) < 1e-6) {
-          pvPension = pensionAnnual * yearsInRetire;
+        if (Math.abs(rmPost) < 1e-7) {
+          pvPension = pensionMonthly * monthsInRetire;
         } else {
-          pvPension = pensionAnnual * ((1 - Math.pow(1 + postRate, -yearsInRetire)) / postRate);
+          pvPension = pensionMonthly * ((1 - Math.pow(1 + rmPost, -monthsInRetire)) / rmPost) * (1 + rmPost);
         }
         document.getElementById('lbl-pool1-title').textContent = `① 生活費本金池（${yearsInRetire}年花完制）`;
       } else {
-        const effPerpReal = Math.max(0.005, realRate);
-        const effPerpNom = Math.max(0.005, postRate);
-        pvExpenses = retireAnnualTotal / effPerpReal;
-        pvPension = pensionAnnual / effPerpNom;
+        const effPerpRealM = Math.max(0.0004, rmReal);
+        const effPerpNomM = Math.max(0.0004, rmPost);
+        pvExpenses = (retireMonthlyTotal / effPerpRealM) * (1 + effPerpRealM);
+        pvPension = (pensionMonthly / effPerpNomM) * (1 + effPerpNomM);
         document.getElementById('lbl-pool1-title').textContent = '① 生活費本金池（永續提領保留本金）';
       }
 
@@ -1264,25 +1269,32 @@
           invBal = Math.max(0, totalAtRetire - reserveLockedInv);
           pureCashBal = Math.max(0, pureCashBal - reserveLockedCash);
         } else {
-          // 退休後逐年提領現金流缺口（生活池不足時會從專池繼續扣款，最低為 0 且不反彈）
-          const yearsSinceRetire = age - retAge;
-          const yearInfMult = Math.pow(1 + infRate, yearsSinceRetire);
-          const yearGap = Math.max(0, retireAnnualTotal * yearInfMult - pensionAnnual);
+          // 退休後改採「逐月期初提領」模擬（與模組一期初年金公式完全對齊）
+          const rmInf = Math.pow(1 + infRate, 1 / 12) - 1;
+          const rmPostStep = Math.pow(1 + postRate, 1 / 12) - 1;
+          const rmReserveStep = Math.pow(1 + Math.min(postRate, 0.02), 1 / 12) - 1;
+          const rmCashStep = Math.pow(1 + pureCashRate, 1 / 12) - 1;
 
-          invBal = invBal * (1 + postRate) - yearGap;
-          if (invBal < 0) {
-            reserveLockedInv = Math.max(0, reserveLockedInv * (1 + Math.min(postRate, 0.02)) + invBal);
-            invBal = 0;
-          } else {
-            reserveLockedInv = reserveLockedInv * (1 + Math.min(postRate, 0.02));
-          }
+          for (let m = 0; m < 12; m++) {
+            const monthsElapsed = (age - retAge - 1) * 12 + m;
+            const monthInfMult = Math.pow(1 + rmInf, monthsElapsed);
+            const monthGap = Math.max(0, retireMonthlyTotal * monthInfMult - pensionMonthly);
 
-          pureCashBal = pureCashBal * (1 + pureCashRate) - yearGap;
-          if (pureCashBal < 0) {
-            reserveLockedCash = Math.max(0, reserveLockedCash * (1 + pureCashRate) + pureCashBal);
-            pureCashBal = 0;
-          } else {
-            reserveLockedCash = reserveLockedCash * (1 + pureCashRate);
+            invBal = (invBal - monthGap) * (1 + rmPostStep);
+            if (invBal < 0) {
+              reserveLockedInv = Math.max(0, (reserveLockedInv + invBal) * (1 + rmReserveStep));
+              invBal = 0;
+            } else {
+              reserveLockedInv = reserveLockedInv * (1 + rmReserveStep);
+            }
+
+            pureCashBal = (pureCashBal - monthGap) * (1 + rmCashStep);
+            if (pureCashBal < 0) {
+              reserveLockedCash = Math.max(0, (reserveLockedCash + pureCashBal) * (1 + rmCashStep));
+              pureCashBal = 0;
+            } else {
+              reserveLockedCash = reserveLockedCash * (1 + rmCashStep);
+            }
           }
 
           invSeriesWan.push(Math.round((invBal + reserveLockedInv) / 10000));
