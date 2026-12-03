@@ -90,13 +90,13 @@
       <!-- 預設情境與 JPG 匯出 -->
       <div class="flex flex-wrap items-center gap-2">
         <span class="text-xs font-semibold text-slate-500 mr-1">情境預設：</span>
-        <button type="button" onclick="applyPreset('age30')" class="preset-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800 transition">
+        <button type="button" onclick="applyPreset('age30')" class="preset-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-800 transition">
           30歲積極累積族
         </button>
-        <button type="button" onclick="applyPreset('age40')" class="preset-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-teal-600 bg-teal-50 text-teal-800 shadow-xs transition">
+        <button type="button" onclick="applyPreset('age40')" class="preset-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-teal-50 hover:border-teal-300 hover:text-teal-800 transition">
           40歲小資族（預設）
         </button>
-        <button type="button" onclick="applyPreset('age50')" class="preset-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition">
+        <button type="button" onclick="applyPreset('age50')" class="preset-btn px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-800 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition">
           50歲穩健衝刺族
         </button>
         <button type="button" id="btn-export-jpg" onclick="exportSummaryJPG()" class="ml-1 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-sm flex items-center gap-1.5 transition">
@@ -113,7 +113,7 @@
     <!-- 模組一：逆向退休目標與「花盆邏輯」分池計算 -->
     <!-- ===================================================================== -->
     <section id="module-1" class="card-surface overflow-hidden">
-      <div class="bg-slate-900 text-white px-5 sm:px-7 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="bg-slate-900 text-white px-5 sm:px-7 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 text-xs font-extrabold rounded-md bg-teal-400 text-slate-950">模組一</span>
@@ -122,13 +122,16 @@
           <p class="text-xs text-slate-300 mt-1">先定義未來想要的生活品質與安全防禦網，再透過通膨與報酬率「逆向反推」退休金缺口</p>
         </div>
 
-        <!-- 提領模式切換 -->
-        <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700 self-start sm:self-auto no-print">
-          <button type="button" id="btn-mode-finite" onclick="setDepletionMode('finite')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow transition">
-            有限年期（花完本金制）
+        <!-- 提領模式切換（三種基準：1. 4%法則 / 2. 有限年期 / 3. 永續提領） -->
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-800 p-1 border border-slate-700 self-start lg:self-auto no-print gap-1">
+          <button type="button" id="btn-mode-rule4" onclick="setDepletionMode('rule4')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow transition">
+            1. 4% 法則基準（25倍缺口）
           </button>
-          <button type="button" id="btn-mode-perpetual" onclick="setDepletionMode('perpetual')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">
-            永續提領（保留本金制）
+          <button type="button" id="btn-mode-finite" onclick="setDepletionMode('finite')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">
+            2. 有限年期（花完本金制）
+          </button>
+          <button type="button" id="btn-mode-perpetual" onclick="setDepletionMode('perpetual')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition">
+            3. 永續提領（保留本金制）
           </button>
         </div>
       </div>
@@ -287,13 +290,16 @@
 
               <div>
                 <div class="flex justify-between items-center mb-1">
-                  <label class="text-xs font-semibold text-emerald-800">退休後投資年化報酬率</label>
+                  <label class="text-xs font-semibold text-emerald-800">
+                    退休後投資年化報酬率
+                    <span id="badge-post-lock" class="ml-1 px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200 text-slate-700">🔒 4%法則固定 7.0%</span>
+                  </label>
                   <div class="flex items-center gap-1">
-                    <input type="number" id="in-postReturn" min="0" max="12" step="0.1" value="4.0" class="w-16 text-right font-num font-bold text-sm px-1.5 py-0.5 rounded border border-emerald-400 bg-emerald-50/50 text-emerald-950" />
+                    <input type="number" id="in-postReturn" min="0" max="12" step="0.1" value="7.0" disabled class="w-16 text-right font-num font-bold text-sm px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 text-slate-500 cursor-not-allowed" />
                     <span class="text-xs text-slate-500">%</span>
                   </div>
                 </div>
-                <input type="range" id="rng-postReturn" min="0" max="10" step="0.1" value="4.0" class="w-full slider-emerald" />
+                <input type="range" id="rng-postReturn" min="0" max="10" step="0.1" value="7.0" disabled class="w-full slider-emerald opacity-50 cursor-not-allowed" />
               </div>
             </div>
           </div>
@@ -309,6 +315,9 @@
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">將退休金拆成三個互不干擾的專用花盆，避免醫療或急用金排擠日常生活費。</p>
+            <p id="lbl-mode-rule-note" class="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 rounded-lg px-2.5 py-1.5 mt-2">
+              📌 目前為「花完本金制」：生活費池依規劃壽命逐月期初提領精算，期滿剛好歸零。
+            </p>
           </div>
 
           <!-- 甜甜圈分池圖 -->
@@ -343,7 +352,7 @@
                 <span class="w-2.5 h-2.5 rounded-sm bg-blue-800"></span>
                 <span id="lbl-pool1-title" class="text-xs font-bold text-blue-950">① 生活費本金池（20年花完制）</span>
               </div>
-              <span id="val-pool1" class="font-num font-extrabold text-sm text-blue-950">625.6 萬</span>
+              <span id="val-pool1" class="font-num font-extrabold text-sm text-blue-950">628.8 萬</span>
             </div>
 
             <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200">
@@ -364,13 +373,19 @@
           </div>
 
           <!-- 總目標大字卡片 -->
-          <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-950 text-white flex items-center justify-between shadow-md">
-            <div>
-              <div class="text-xs text-slate-300 font-semibold">退休時「應備退休金總額（基本過關線）」</div>
-              <div id="lbl-real-rate-note" class="text-[11px] text-teal-300 mt-0.5 font-num">實質報酬率 1.46% ｜ 含勞退固定購買力折現精算</div>
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-950 text-white space-y-2.5 shadow-md">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-300 font-semibold">退休時「應備退休金總額（基本過關線）」</div>
+                <div id="lbl-real-rate-note" class="text-[11px] text-teal-300 mt-0.5 font-num">實質報酬率 1.46% ｜ 含勞退固定購買力折現精算</div>
+              </div>
+              <div id="val-total-target" class="font-num text-2xl sm:text-3xl font-black text-teal-300 tracking-tight">
+                843.7 萬
+              </div>
             </div>
-            <div id="val-total-target" class="font-num text-2xl sm:text-3xl font-black text-teal-300 tracking-tight">
-              840.5 萬
+            <div class="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-300">📐 4% 法則對照（首年缺口 × 25倍＋防禦池）：<strong id="val-rule4-ref" class="font-num text-amber-300">937.1 萬</strong></span>
+              <span id="val-implied-swr" class="px-2 py-0.5 rounded bg-white/10 text-teal-200 font-num font-bold">生活池首年提領率 4.59%</span>
             </div>
           </div>
         </div>
@@ -387,7 +402,7 @@
             <span class="px-2.5 py-0.5 text-xs font-extrabold rounded-md bg-blue-400 text-slate-950">模組二</span>
             <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">退休後資產配置模擬器與報酬率參考表</h2>
           </div>
-          <p class="text-xs text-slate-300 mt-1">聚焦「退休後提領與守成階段」：模擬股／債／現金配置比重，一鍵套用至模組一的「退休後年化報酬率」</p>
+          <p class="text-xs text-slate-300 mt-1">聚焦「退休後提領與守成階段」：模擬股／債／現金配置比重，可手動一鍵套用至模組一的「退休後年化報酬率」</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 no-print">
@@ -458,11 +473,11 @@
           </div>
         </div>
 
-        <!-- 右側：資產配置參考表一鍵套用（對齊教學表格） -->
+        <!-- 右側：資產配置參考表一鍵套用（依股票 10% / 美債 4% / 定存 1.5% 基準計算） -->
         <div class="lg:col-span-6 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-800">📋 資產配置參考表（點擊一鍵套用預期年化報酬率）</h3>
-            <span class="text-[11px] text-slate-500">依股債 / 定存 / 活存分組</span>
+            <span class="text-[11px] text-slate-500">依股 10% / 債 4% / 定存 1.5%</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -477,9 +492,9 @@
                 <span class="font-semibold text-slate-800">保守配置（股30% / 債70%）</span>
                 <span id="ref-rate-cons_bond" class="font-num font-extrabold text-rose-800">5.8%</span>
               </button>
-              <button type="button" onclick="applyRefPreset('std_bond', 50, 50, 0, 7.0)" class="w-full px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-400 flex items-center justify-between text-xs transition">
-                <span class="font-bold text-slate-900">標準退休配置（股50% / 債50%）</span>
-                <span id="ref-rate-std_bond" class="font-num font-extrabold text-rose-900">7.0%</span>
+              <button type="button" onclick="applyRefPreset('std_bond', 50, 50, 0, 7.0)" class="w-full px-3 py-2 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-200 flex items-center justify-between text-xs transition">
+                <span class="font-semibold text-slate-800">標準退休配置（股50% / 債50%）</span>
+                <span id="ref-rate-std_bond" class="font-num font-extrabold text-rose-800">7.0%</span>
               </button>
               <button type="button" onclick="applyRefPreset('agg_bond', 70, 30, 0, 8.2)" class="w-full px-3 py-2 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-200 flex items-center justify-between text-xs transition">
                 <span class="font-semibold text-slate-800">積極配置（股70% / 債30%）</span>
@@ -532,7 +547,7 @@
             <span class="px-2.5 py-0.5 text-xs font-extrabold rounded-md bg-amber-400 text-slate-950">模組三</span>
             <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">退休前雙帳戶累積與全生涯走勢（累積期 vs. 提領期）</h2>
           </div>
-          <p class="text-xs text-slate-300 mt-1">聚焦「退休前累積衝刺期」：支援三種存錢習慣與股／債快捷比例，算出的退休總資產再接軌退休後提領曲線</p>
+          <p class="text-xs text-slate-300 mt-1">聚焦「退休前累積衝刺期」：支援三種存錢習慣與自訂股／債比例，算出的退休總資產再接軌退休後提領曲線</p>
         </div>
       </div>
 
@@ -607,6 +622,7 @@
                 </div>
                 <input type="range" id="rng-monthlyInvestRatio" min="0" max="100" step="5" value="100" class="w-full" />
               </div>
+
               <!-- 退休前投資部位的股／債快捷比例與自訂滑桿（模式A、B皆可切換） -->
               <div id="pre-sb-box" class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
                 <div class="flex items-center justify-between text-xs">
@@ -649,7 +665,7 @@
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-600">對比應備退休金過關線</span>
-              <span id="val-attainment-rate" class="font-num font-extrabold text-emerald-700">達標率 160.2%</span>
+              <span id="val-attainment-rate" class="font-num font-extrabold text-emerald-700">達標率 182.2%</span>
             </div>
             <div id="gap-advice-box" class="pt-2 border-t border-emerald-200/80 text-xs text-emerald-950 font-medium leading-relaxed">
               🎉 恭喜！依目前儲蓄節奏，退休時將超越基本過關線。
@@ -662,7 +678,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h3 class="text-sm font-extrabold text-slate-900">全生涯資產餘額走勢圖（萬元）</h3>
-              <p class="text-[11px] text-slate-500">綠色虛線標記退休年齡轉折點；退休前雙帳戶各自複利累積，退休後醫療與緊急預備金專池保留計息</p>
+              <p class="text-[11px] text-slate-500">綠色虛線標記退休年齡轉折點；退休前雙帳戶各自複利累積，退休後採逐月期初提領現金流缺口</p>
             </div>
             <div class="flex items-center gap-3 text-xs font-semibold">
               <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded bg-blue-800"></span> 雙帳戶總資產</span>
@@ -782,7 +798,7 @@
           <h2 class="text-2xl font-black tracking-tight mt-0.5">逆向退休規劃與資產配置重點報告</h2>
         </div>
         <div class="text-right">
-          <div id="sum-date" class="text-xs text-slate-300 font-num">2026-11-27</div>
+          <div id="sum-date" class="text-xs text-slate-300 font-num">2026-12-03</div>
           <div id="sum-age-badge" class="mt-1 inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold font-num">40歲 → 65歲退休（規劃至85歲）</div>
         </div>
       </div>
@@ -791,13 +807,13 @@
       <div class="grid grid-cols-3 gap-4 mt-5">
         <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
           <div class="text-xs font-bold text-blue-800">🎯 退休時應備總目標</div>
-          <div id="sum-total-target" class="text-2xl font-black font-num text-blue-950 mt-1">968.6 萬</div>
-          <div id="sum-mode-note" class="text-[11px] text-blue-700 mt-0.5">有限年期（20年花完制）</div>
+          <div id="sum-total-target" class="text-2xl font-black font-num text-blue-950 mt-1">843.7 萬</div>
+          <div id="sum-mode-note" class="text-[11px] text-blue-700 mt-0.5">有限年期（20年花完本金制）</div>
         </div>
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
           <div class="text-xs font-bold text-emerald-800">📈 退休時預估累積資產</div>
           <div id="sum-projected-retire" class="text-2xl font-black font-num text-emerald-950 mt-1">1,537.4 萬</div>
-          <div id="sum-attainment" class="text-[11px] font-bold text-emerald-700 mt-0.5 font-num">達標率 158.7%</div>
+          <div id="sum-attainment" class="text-[11px] font-bold text-emerald-700 mt-0.5 font-num">達標率 182.2%</div>
         </div>
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
           <div class="text-xs font-bold text-amber-800">💰 退休首年每月現金流缺口</div>
@@ -818,8 +834,8 @@
           <div class="flex justify-between text-xs"><span class="text-slate-600">每年額外旅遊彈性預算</span><span id="sum-travel" class="font-num font-bold">50,000 元 / 年</span></div>
           <div class="flex justify-between text-xs"><span class="text-slate-600">預計每月勞保＋勞退月領</span><span id="sum-pension" class="font-num font-bold text-emerald-700">30,000 元 / 月</span></div>
           <div class="pt-2 border-t border-slate-200 space-y-1.5 text-xs">
-            <div class="flex justify-between"><span class="font-semibold text-blue-900">① 生活費本金池</span><span id="sum-pool1" class="font-num font-extrabold text-blue-950">625.6 萬</span></div>
-            <div class="flex justify-between"><span class="font-semibold text-emerald-900">② 醫療與長照防禦池</span><span id="sum-pool2" class="font-num font-extrabold text-emerald-950">278.1 萬</span></div>
+            <div class="flex justify-between"><span class="font-semibold text-blue-900">① 生活費本金池</span><span id="sum-pool1" class="font-num font-extrabold text-blue-950">628.8 萬</span></div>
+            <div class="flex justify-between"><span class="font-semibold text-emerald-900">② 醫療與長照防禦池</span><span id="sum-pool2" class="font-num font-extrabold text-emerald-950">150.0 萬</span></div>
             <div class="flex justify-between"><span class="font-semibold text-amber-900">③ 緊急預備金池</span><span id="sum-pool3" class="font-num font-extrabold text-amber-950">64.9 萬</span></div>
           </div>
         </div>
@@ -828,7 +844,7 @@
         <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3">
           <div>
             <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-              <span class="text-sm font-extrabold text-slate-900">二、股債現金資產配置建議</span>
+              <span class="text-sm font-extrabold text-slate-900">二、退休後股債現金配置建議</span>
               <span id="sum-weighted-ret" class="text-xs font-bold text-blue-800 font-num">加權預期年化 7.0%</span>
             </div>
             <div class="space-y-2 mt-3 text-xs">
@@ -909,7 +925,8 @@
       emergencyInf: true,
       inflation: 2.5,
       postReturn: 4.0,
-      depletionMode: 'finite', // 'finite' | 'perpetual'
+      savedCustomPostReturn: 4.0,
+      depletionMode: 'rule4', // 'rule4' | 'finite' | 'perpetual'
 
       allocStock: 50,
       allocBond: 50,
@@ -981,7 +998,6 @@
         if (xPos < chartArea.left || xPos > chartArea.right) return;
 
         ctx.save();
-        // 1. 獨立繪製綠色垂直虛線
         ctx.beginPath();
         ctx.setLineDash([5, 5]);
         ctx.lineWidth = 2;
@@ -991,7 +1007,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // 2. 繪製上方綠色標籤徽章
         const labelText = `${retireAgeVal}歲退休轉折點`;
         ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
         const textWidth = ctx.measureText(labelText).width;
@@ -1015,7 +1030,6 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
 
-        // 3. 在退休年資產曲線節點畫圓點
         const meta = chart.getDatasetMeta(0);
         if (meta && meta.data && meta.data[retireIndex]) {
           const yPoint = meta.data[retireIndex].y;
@@ -1046,7 +1060,8 @@
       document.getElementById('lbl-years-in-retire').textContent = `${yearsInRetire} 年`;
 
       const infRate = Math.max(0, Number(state.inflation) || 0) / 100;
-      const postRate = Math.max(0, Number(state.postReturn) || 0) / 100;
+      const effectivePostReturnPct = state.depletionMode === 'rule4' ? 7.0 : (Number(state.postReturn) || 0);
+      const postRate = Math.max(0, effectivePostReturnPct) / 100;
       const preRate = Math.max(0, Number(state.preReturn) || 0) / 100;
 
       // 今日每月總開銷（生活 + 房租 + 旅遊攤提）
@@ -1066,12 +1081,8 @@
       document.getElementById('val-pension-deduct').textContent = `- ${formatInt(pensionMonthly)} 元`;
       document.getElementById('val-monthly-gap').textContent = `${formatInt(retireMonthlyGap)} 元 / 月`;
 
-      // ① 生活費本金池：隨通膨調整的總支出用實質報酬率折現，固定勞退月領用名目報酬率折現
+      // ① 生活費本金池（每月期初提領精算）
       const realRate = (1 + postRate) / (1 + infRate) - 1;
-      const retireAnnualTotal = retireMonthlyTotal * 12;
-      const pensionAnnual = pensionMonthly * 12;
-
-      // 採「每月期初提領」精算（貼近每月1號領取生活費的真實時間軸，避免年底才扣款產生假性複利）
       const monthsInRetire = yearsInRetire * 12;
       const rmPost = Math.pow(1 + postRate, 1 / 12) - 1;
       const rmReal = Math.pow(1 + realRate, 1 / 12) - 1;
@@ -1091,12 +1102,17 @@
           pvPension = pensionMonthly * ((1 - Math.pow(1 + rmPost, -monthsInRetire)) / rmPost) * (1 + rmPost);
         }
         document.getElementById('lbl-pool1-title').textContent = `① 生活費本金池（${yearsInRetire}年花完制）`;
-      } else {
+      } else if (state.depletionMode === 'perpetual') {
         const effPerpRealM = Math.max(0.0004, rmReal);
         const effPerpNomM = Math.max(0.0004, rmPost);
         pvExpenses = (retireMonthlyTotal / effPerpRealM) * (1 + effPerpRealM);
         pvPension = (pensionMonthly / effPerpNomM) * (1 + effPerpNomM);
         document.getElementById('lbl-pool1-title').textContent = '① 生活費本金池（永續提領保留本金）';
+      } else {
+        const annualFirstGap = Math.max(0, retireMonthlyGap * 12);
+        pvExpenses = annualFirstGap * 25;
+        pvPension = 0;
+        document.getElementById('lbl-pool1-title').textContent = '① 生活費本金池（4% 法則・25倍缺口）';
       }
 
       const pool1Yuan = Math.max(0, pvExpenses - pvPension);
@@ -1115,13 +1131,32 @@
         `③ 緊急預備金池（${emMonths}個月總支出・${state.emergencyInf ? '含通膨' : '今日現值'}）`;
 
       const totalTargetYuan = pool1Yuan + pool2Yuan + pool3Yuan;
+      const annualFirstGapYuan = Math.max(0, retireMonthlyGap * 12);
+      const rule4TotalYuan = annualFirstGapYuan * 25 + pool2Yuan + pool3Yuan;
+      const impliedSwrPct = pool1Yuan > 0 ? (annualFirstGapYuan / pool1Yuan) * 100 : 0;
 
       document.getElementById('val-pool1').textContent = formatWan(pool1Yuan);
       document.getElementById('val-pool2').textContent = formatWan(pool2Yuan);
       document.getElementById('val-pool3').textContent = formatWan(pool3Yuan);
       document.getElementById('val-total-target').textContent = formatWan(totalTargetYuan);
+      document.getElementById('val-rule4-ref').textContent = formatWan(rule4TotalYuan);
+      document.getElementById('val-implied-swr').textContent = `生活池首年提領率 ${impliedSwrPct.toFixed(2)}%`;
+
+      const modeRuleNoteEl = document.getElementById('lbl-mode-rule-note');
+      if (modeRuleNoteEl) {
+        if (state.depletionMode === 'finite') {
+          modeRuleNoteEl.textContent = `📌 目前為「花完本金制」：生活費池依 ${yearsInRetire} 年提領期（至${lifeExp}歲）逐月期初提領精算，期滿剛好花完。`;
+        } else if (state.depletionMode === 'perpetual') {
+          modeRuleNoteEl.textContent = '📌 目前為「永續提領制」：依實質孳息推估保留生活費本金，不因規劃壽命年限而耗盡。';
+        } else {
+          modeRuleNoteEl.textContent = '📌 目前為「4% 法則基準」：生活費池採固定「首年缺口 × 25 倍」，不需設定預計規劃壽命或退休後報酬率。';
+        }
+      }
+
       document.getElementById('lbl-real-rate-note').textContent =
-        `實質報酬率 ${(realRate * 100).toFixed(2)}% ｜ 含勞退固定購買力折現精算`;
+        state.depletionMode === 'rule4'
+          ? '4% 安全提領率基準 ｜ 首年缺口 25 倍＋醫療與急用防禦池'
+          : `實質報酬率 ${(realRate * 100).toFixed(2)}% ｜ 含勞退固定購買力折現精算`;
 
       latestResults.totalTargetYuan = totalTargetYuan;
       latestResults.pool1Yuan = pool1Yuan;
@@ -1131,7 +1166,7 @@
 
       updateBucketChart(pool1Yuan, pool2Yuan, pool3Yuan);
 
-      // 模組二：加權報酬率與風險描述
+      // 模組二：股債現金加權報酬率與動態更新參考表按鈕數值
       const weightedReturn =
         (state.allocStock * state.retStock +
           state.allocBond * state.retBond +
@@ -1262,7 +1297,6 @@
           invSeriesWan.push(Math.round(totalAtRetire / 10000));
           cashSeriesWan.push(Math.round(pureCashBal / 10000));
 
-          // 退休時將醫療與緊急預備金專池留在總資產內獨立計息保值
           const reserveTotal = pool2Yuan + pool3Yuan;
           reserveLockedInv = Math.min(totalAtRetire, reserveTotal);
           reserveLockedCash = Math.min(pureCashBal, reserveTotal);
@@ -1402,7 +1436,7 @@
           labels,
           datasets: [
             {
-              label: '投資配置資產（萬元）',
+              label: '雙帳戶總資產（萬元）',
               data: invData,
               borderColor: '#1e40af',
               backgroundColor: 'rgba(30, 64, 175, 0.10)',
@@ -1413,7 +1447,7 @@
               pointHoverRadius: 5
             },
             {
-              label: '1.5% 純定存（萬元）',
+              label: '100% 純定存對照（萬元）',
               data: cashData,
               borderColor: '#f59e0b',
               borderDash: [5, 5],
@@ -1535,14 +1569,18 @@
       document.getElementById('sum-age-badge').textContent = `${curAge}歲 → ${retAge}歲退休（規劃至${lifeExp}歲）`;
       document.getElementById('sum-total-target').textContent = document.getElementById('val-total-target').textContent;
       document.getElementById('sum-mode-note').textContent =
-        state.depletionMode === 'finite' ? `有限年期（${yearsInRetire}年花完本金制）` : '永續提領制（保留實質購買力本金）';
+        state.depletionMode === 'finite'
+          ? `有限年期（${yearsInRetire}年花完本金制）`
+          : state.depletionMode === 'perpetual'
+            ? '永續提領制（保留實質購買力本金）'
+            : '4% 法則基準（首年缺口 25 倍）';
       document.getElementById('sum-projected-retire').textContent = document.getElementById('val-projected-retire').textContent;
       document.getElementById('sum-attainment').textContent = document.getElementById('val-attainment-rate').textContent;
       document.getElementById('sum-monthly-gap').textContent = document.getElementById('val-monthly-gap').textContent.replace(' / 月', '');
-      document.getElementById('sum-inf-note').textContent =
-        `${document.getElementById('badge-inf-mult').textContent}（通膨 ${state.inflation}%）`;
-
-      document.getElementById('sum-post-ret').textContent = `退休後報酬 ${state.postReturn.toFixed(1)}%`;
+      document.getElementById('sum-post-ret').textContent =
+        state.depletionMode === 'rule4'
+          ? '退休後報酬 7.0%（4%法則預設）'
+          : `退休後報酬 ${state.postReturn.toFixed(1)}%`;
       document.getElementById('sum-living-rent').textContent = `${formatInt(state.monthlyLiving + state.monthlyRent)} 元 / 月`;
       document.getElementById('sum-travel').textContent = `${formatInt(state.annualTravel)} 元 / 年`;
       document.getElementById('sum-pension').textContent = `${formatInt(state.monthlyPension)} 元 / 月`;
@@ -1553,6 +1591,10 @@
       document.getElementById('sum-weighted-ret').textContent =
         `加權預期年化 ${document.getElementById('val-weighted-return').textContent}`;
       document.getElementById('sum-alloc-stock').textContent = `${state.allocStock}%（假設 ${state.retStock.toFixed(1)}%）`;
+      document.getElementById('sum-alloc-bond').textContent = `${state.allocBond}%（假設 ${state.retBond.toFixed(1)}%）`;
+      document.getElementById('sum-alloc-cash').textContent = `${state.allocCash}%（假設 ${state.retCash.toFixed(1)}%）`;
+      document.getElementById('sum-risk-note').textContent = document.getElementById('lbl-risk-desc').textContent;
+
       document.getElementById('sum-pre-ret').textContent = `投資年化 ${state.preReturn.toFixed(1)}% / 存款 ${state.depositRate.toFixed(1)}%`;
       document.getElementById('sum-cur-assets').textContent =
         `存款 ${state.currentDeposit.toLocaleString('zh-TW')}萬 / 投資 ${state.currentAssets.toLocaleString('zh-TW')}萬`;
@@ -1734,27 +1776,69 @@
 
     window.syncReturnToPost = function syncReturnToPost() {
       const w = (state.allocStock * state.retStock + state.allocBond * state.retBond + state.allocCash * state.retCash) / 100;
-      state.postReturn = Math.round(w * 10) / 10;
+      const roundedW = Math.round(w * 10) / 10;
+      state.savedCustomPostReturn = roundedW;
+      if (state.depletionMode === 'rule4') {
+        showToast(`已記憶配置年化 ${roundedW.toFixed(1)}%（目前 4% 法則固定為 7.0%，切換至有限年期或永續提領即可套用）`);
+        return;
+      }
+      state.postReturn = roundedW;
       syncInputDisplay('postReturn', state.postReturn);
       recalculateAll();
       showToast(`已將退休後配置年化 ${state.postReturn.toFixed(1)}% 套用至「退休後投資年化報酬率」`);
     };
+    function updatePostReturnLockUI() {
+      const inEl = document.getElementById('in-postReturn');
+      const rngEl = document.getElementById('rng-postReturn');
+      const badgeEl = document.getElementById('badge-post-lock');
+      if (!inEl || !rngEl) return;
+
+      if (state.depletionMode === 'rule4') {
+        inEl.value = '7.0';
+        rngEl.value = '7.0';
+        inEl.disabled = true;
+        rngEl.disabled = true;
+        inEl.className = 'w-16 text-right font-num font-bold text-sm px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 text-slate-500 cursor-not-allowed';
+        rngEl.className = 'w-full slider-emerald opacity-50 cursor-not-allowed';
+        if (badgeEl) badgeEl.classList.remove('hidden');
+      } else {
+        inEl.disabled = false;
+        rngEl.disabled = false;
+        inEl.value = state.postReturn;
+        rngEl.value = state.postReturn;
+        inEl.className = 'w-16 text-right font-num font-bold text-sm px-1.5 py-0.5 rounded border border-emerald-400 bg-emerald-50/50 text-emerald-950';
+        rngEl.className = 'w-full slider-emerald';
+        if (badgeEl) badgeEl.classList.add('hidden');
+      }
+    }
+
+    window.setDepletionMode = function setDepletionMode(mode) {
+      if (state.depletionMode !== 'rule4' && mode === 'rule4') {
+        state.savedCustomPostReturn = state.postReturn;
+      } else if (state.depletionMode === 'rule4' && mode !== 'rule4') {
+        state.postReturn = state.savedCustomPostReturn;
+      }
+      state.depletionMode = mode;
+      const activeCls = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow transition';
+      const inactiveCls = 'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
+      const btnF = document.getElementById('btn-mode-finite');
+      const btnP = document.getElementById('btn-mode-perpetual');
+      const btnR = document.getElementById('btn-mode-rule4');
+      if (btnF) btnF.className = mode === 'finite' ? activeCls : inactiveCls;
+      if (btnP) btnP.className = mode === 'perpetual' ? activeCls : inactiveCls;
+      if (btnR) btnR.className = mode === 'rule4' ? activeCls : inactiveCls;
+      updatePostReturnLockUI();
+      recalculateAll();
+    };
 
     window.setPreStockShare = function setPreStockShare(stockPct) {
-      const s = Math.max(0, Math.min(100, Math.round(Number(stockPct) || 0)));
-      state.preStockShare = s;
-      const rngShare = document.getElementById('rng-preStockShare');
-      if (rngShare) rngShare.value = s;
-      const weightedSB = (s * state.retStock + (100 - s) * state.retBond) / 100;
-      state.preReturn = Math.round(weightedSB * 10) / 10;
+      const clamped = Math.max(0, Math.min(100, parseInt(stockPct, 10) || 0));
+      state.preStockShare = clamped;
+      const rngPreShare = document.getElementById('rng-preStockShare');
+      if (rngPreShare) rngPreShare.value = clamped;
+      const blendedPre = (clamped * state.retStock + (100 - clamped) * state.retBond) / 100;
+      state.preReturn = Math.round(blendedPre * 10) / 10;
       syncInputDisplay('preReturn', state.preReturn);
-      if (state.accumHabit === 'C') {
-        state.accumHabit = 'B';
-        state.monthlyInvestRatio = 50;
-        const rngRatio = document.getElementById('rng-monthlyInvestRatio');
-        if (rngRatio) rngRatio.value = 50;
-        updateHabitButtonsUI();
-      }
       recalculateAll();
     };
 
@@ -1777,7 +1861,6 @@
       state.accumHabit = mode;
       const rngRatio = document.getElementById('rng-monthlyInvestRatio');
       if (mode === 'A') {
-        // 模式 A：預備金存滿不動，新錢 100% 投入自訂股/債比例
         if (state.currentDeposit === 0) {
           state.currentDeposit = 30;
           syncInputDisplay('currentDeposit', 30);
@@ -1787,33 +1870,17 @@
         setPreStockShare(state.preStockShare);
         showToast('已切換為模式 A：預備金放定存不動，每月新錢 100% 買股/債');
       } else if (mode === 'B') {
-        // 模式 B：每月新錢同時分配買股/債與存定存（可自訂股債比例）
         state.monthlyInvestRatio = 60;
         if (rngRatio) rngRatio.value = 60;
         setPreStockShare(state.preStockShare);
         showToast('已切換為模式 B：每月股/債＋存款雙軌並行（可自訂股債比例）');
       } else if (mode === 'C') {
-        // 模式 C：純存錢（投資比率設為 0%）
         state.monthlyInvestRatio = 0;
         if (rngRatio) rngRatio.value = 0;
         recalculateAll();
         showToast('已切換為模式 C：100% 放活存或銀行定存');
       }
       updateHabitButtonsUI();
-    };
-
-    window.setDepletionMode = function setDepletionMode(mode) {
-      state.depletionMode = mode;
-      const btnF = document.getElementById('btn-mode-finite');
-      const btnP = document.getElementById('btn-mode-perpetual');
-      if (mode === 'finite') {
-        btnF.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow transition';
-        btnP.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
-      } else {
-        btnP.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-slate-950 shadow transition';
-        btnF.className = 'px-3.5 py-1.5 text-xs font-bold rounded-lg text-slate-300 hover:text-white transition';
-      }
-      recalculateAll();
     };
 
     window.setTaxRate = function setTaxRate(rate) {
@@ -1875,8 +1942,10 @@
         state[k] = p[k];
         syncInputDisplay(k, p[k]);
       });
+      state.savedCustomPostReturn = p.postReturn;
       state.accumHabit = 'A';
       updateHabitButtonsUI();
+      updatePostReturnLockUI();
       const rngPreShare = document.getElementById('rng-preStockShare');
       if (rngPreShare) rngPreShare.value = p.preStockShare;
       setTaxRate(p.taxRate);
@@ -1942,6 +2011,7 @@
 
         bindAllocationSliders();
         updateAllocationUI();
+        updatePostReturnLockUI();
         recalculateAll();
       } catch (err) {
         console.error('初始化儀表板發生錯誤:', err);
